@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI를 이용해서 앱을 기획하고 개발하는 개발자를 꿈꾸는 신호수의 명함" />
+  <title>신호수 · 명함</title>
+  <style>
+    /* ==========================================================
+       팬톤(Pantone) 컬러 팔레트
+       - Snow White : #F2F0EB (따뜻하고 깨끗한 스노우 화이트)
+       - Tomato     : #D6382E (생동감 있는 토마토 레드)
+       - Maroon     : #5E2129 (깊이 있고 차분한 마론)
+    ========================================================== */
+    :root {
+      --snow-white: #F2F0EB;
+      --snow-pure: #FAF9F6;
+      --tomato: #D6382E;
+      --tomato-hover: #BD2E25;
+      --tomato-tint: rgba(214, 56, 46, 0.1);
+      --maroon: #5E2129;
+      --maroon-deep: #3D141A;
+      --maroon-muted: #7D4A50;
+      --maroon-tint: rgba(94, 33, 41, 0.08);
+
+      --glass-bg: rgba(250, 249, 246, 0.74);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --line-subtle: rgba(94, 33, 41, 0.12);
+
+      --radius-card: 24px;
+      --radius-box: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
+        system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--snow-white);
+      color: var(--maroon-deep);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      overflow-x: hidden;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- 배경 플랫 도형 (글래스모피즘 비침 효과용) ---------- */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+    }
+
+    .shape-tomato-circle {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background-color: var(--tomato);
+      top: -90px;
+      right: -80px;
+      opacity: 0.92;
+    }
+
+    .shape-maroon-circle {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background-color: var(--maroon);
+      bottom: -100px;
+      left: -80px;
+      opacity: 0.92;
+    }
+
+    .shape-tomato-pill {
+      width: 140px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      background-color: var(--tomato);
+      bottom: 14%;
+      right: 8%;
+      opacity: 0.22;
+      transform: rotate(-18deg);
+    }
+
+    .shape-maroon-dot {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: var(--maroon);
+      top: 18%;
+      left: 10%;
+      opacity: 0.16;
+    }
+
+    /* ---------- 중앙 명함 카드 (플랫 + 살짝 글래스모피즘) ---------- */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 상단 포인트 바 & 배지 */
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--tomato-tint);
+      color: var(--tomato);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--tomato);
+    }
+
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .swatch.snow {
+      background-color: var(--snow-white);
+      border: 1.5px solid var(--line-subtle);
+    }
+
+    .swatch.tomato {
+      background-color: var(--tomato);
+    }
+
+    .swatch.maroon {
+      background-color: var(--maroon);
+    }
+
+    /* 프로필 헤더 */
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      background-color: var(--maroon);
+      color: var(--snow-pure);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .profile-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .name {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: var(--maroon-deep);
+    }
+
+    .role-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--maroon-muted);
+    }
+
+    /* 한 줄 소개 */
+    .bio {
+      background-color: rgba(242, 240, 235, 0.72);
+      border-left: 4px solid var(--tomato);
+      border-radius: 0 var(--radius-box) var(--radius-box) 0;
+      padding: 14px 16px;
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 500;
+      color: var(--maroon-deep);
+    }
+
+    /* 섹션 공통 */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--maroon-muted);
+      letter-spacing: -0.01em;
+    }
+
+    /* 관심 분야 3개 */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      appearance: none;
+      border: 1.5px solid transparent;
+      background-color: var(--maroon-tint);
+      color: var(--maroon);
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+        transform 0.15s ease;
+    }
+
+    .tag:hover {
+      background-color: var(--tomato-tint);
+      color: var(--tomato);
+    }
+
+    .tag.active {
+      background-color: var(--maroon);
+      color: var(--snow-pure);
+    }
+
+    .tag:active {
+      transform: scale(0.97);
+    }
+
+    .tag-note {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--maroon-muted);
+      min-height: 20px;
+      padding-left: 2px;
+      transition: opacity 0.2s ease;
+    }
+
+    /* 구분선 */
+    .divider {
+      height: 1px;
+      background-color: var(--line-subtle);
+      width: 100%;
+    }
+
+    /* 연락 방법 */
+    .contact-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .email-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-box);
+      background-color: rgba(242, 240, 235, 0.78);
+      border: 1px solid var(--line-subtle);
+    }
+
+    .email-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .email-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--tomato);
+    }
+
+    .email-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--maroon-deep);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-box);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--tomato);
+      color: var(--snow-pure);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--tomato-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--maroon);
+      color: var(--snow-pure);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--maroon-deep);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* 토스트 메시지 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--maroon-deep);
+      color: var(--snow-pure);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 모바일 대응 */
+    @media (max-width: 480px) {
+      .card {
+        padding: 26px 20px;
+        gap: 20px;
+        border-radius: 20px;
+      }
+
+      .avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 19px;
+        border-radius: 15px;
+      }
+
+      .name {
+        font-size: 24px;
+      }
+
+      .bio {
+        font-size: 14px;
+        padding: 12px 14px;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .shape-tomato-circle {
+        width: 220px;
+        height: 220px;
+        top: -70px;
+        right: -70px;
+      }
+
+      .shape-maroon-circle {
+        width: 200px;
+        height: 200px;
+        bottom: -70px;
+        left: -70px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card,
+      .tag,
+      .btn,
+      .toast {
+        animation: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 배경 플랫 도형 -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="shape shape-tomato-circle"></div>
+    <div class="shape shape-maroon-circle"></div>
+    <div class="shape shape-tomato-pill"></div>
+    <div class="shape shape-maroon-dot"></div>
+  </div>
+
+  <!-- 가운데 명함 카드 -->
+  <main class="card" aria-label="신호수 명함">
+    <div class="card-top">
+      <span class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        모바일 명함
+      </span>
+      <div class="color-swatches" aria-hidden="true" title="스노우 화이트 · 토마토 · 마론">
+        <span class="swatch snow"></span>
+        <span class="swatch tomato"></span>
+        <span class="swatch maroon"></span>
+      </div>
+    </div>
+
+    <header class="profile">
+      <div class="avatar" aria-hidden="true">호수</div>
+      <div class="profile-text">
+        <h1 class="name">신호수</h1>
+        <p class="role-sub">예비 AI 앱 기획 · 개발자</p>
+      </div>
+    </header>
+
+    <p class="bio">
+      AI를 이용해서 앱을 기획하고 개발하는 개발자를 꿈꿔요.
+    </p>
+
+    <section class="section" aria-labelledby="interest-heading">
+      <h2 id="interest-heading" class="section-label">관심 분야</h2>
+      <div class="tags" role="group" aria-label="관심 분야 선택">
+        <button type="button" class="tag active" data-desc="사용자의 문제를 발견하고 앱의 흐름과 가치를 설계합니다.">
+          서비스 기획
+        </button>
+        <button type="button" class="tag" data-desc="인공지능 기술을 활용해 더 똑똑하고 편리한 앱을 만듭니다.">
+          AI
+        </button>
+        <button type="button" class="tag" data-desc="누구나 직관적으로 사용할 수 있는 깔끔한 화면을 고민합니다.">
+          UI
+        </button>
+      </div>
+      <p class="tag-note" id="tagNote" aria-live="polite">
+        사용자의 문제를 발견하고 앱의 흐름과 가치를 설계합니다.
+      </p>
+    </section>
+
+    <div class="divider" role="separator"></div>
+
+    <section class="section" aria-labelledby="contact-heading">
+      <h2 id="contact-heading" class="section-label">연락 방법</h2>
+      <div class="contact-box">
+        <div class="email-display">
+          <div class="email-left">
+            <svg class="email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <span class="email-text" id="emailValue">dowhassi@gmail.com</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-primary" href="mailto:dowhassi@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z"></path>
+              <path d="M22 2 11 13"></path>
+            </svg>
+            메일 보내기
+          </a>
+          <button type="button" class="btn btn-secondary" id="copyBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnText">이메일 복사</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    이메일 주소가 복사되었습니다.
+  </div>
+
+  <script>
+    (function () {
+      const tags = document.querySelectorAll(".tag");
+      const tagNote = document.getElementById("tagNote");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyBtnText = document.getElementById("copyBtnText");
+      const email = document.getElementById("emailValue").textContent.trim();
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+
+      // 관심 분야 클릭 시 설명 전환
+      tags.forEach((tag) => {
+        tag.addEventListener("click", () => {
+          tags.forEach((item) => item.classList.remove("active"));
+          tag.classList.add("active");
+          tagNote.textContent = tag.getAttribute("data-desc") || "";
+        });
+      });
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      // 이메일 복사
+      copyBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(email);
+          } else {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = email;
+            tempInput.setAttribute("readonly", "");
+            tempInput.style.position = "fixed";
+            tempInput.style.opacity = "0";
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+          }
+
+          copyBtnText.textContent = "복사 완료";
+          showToast("이메일 주소가 복사되었습니다.");
+          setTimeout(() => {
+            copyBtnText.textContent = "이메일 복사";
+          }, 1800);
+        } catch (err) {
+          showToast("복사에 실패했습니다. 직접 선택해 주세요.");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
